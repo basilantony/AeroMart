@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AeroMart - E-Commerce Mockup</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-color: #ffffff;
+            --secondary-color: #f8f9fa;
+            --accent-color: #0056b3;
+            --container-bg-color: #eaf2ff;
+            --container-text-color: #001f3f;
+            --text-color: #212529;
+            --light-text-color: #6c757d;
+            --border-color: #dee2e6;
+            --success-color: #28a745;
+            --error-color: #dc3545;
+            --font-poppins: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: var(--primary-color); 
+            color: var(--text-color);
+            font-family: var(--font-poppins);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 5%;
+            background-color: var(--primary-color);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo { font-size: 1.8rem; font-weight: 600; color: var(--text-color); }
+
+        .navbar a, .navbar button {
+            color: var(--light-text-color);
+            text-decoration: none;
+            margin-left: 2rem;
+            font-weight: 400;
+            transition: color 0.3s ease;
+            background: none; border: none; cursor: pointer;
+            font-size: 1rem; font-family: var(--font-poppins);
+        }
+        
+        .navbar a:hover, .navbar button:hover { color: var(--accent-color); }
+        .cart-icon { position: relative; cursor: pointer; font-size: 1.5rem; color: var(--text-color); }
+
+        .cart-count {
+            position: absolute; top: -8px; right: -8px;
+            background-color: #ff0000; color: white;
+            font-size: 0.75rem; font-weight: bold;
+            padding: 2px 6px; border-radius: 50%;
+        }
+
+        .page-section { padding: 4rem 5%; display: none; }
+        .page-section.active { display: block; animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .hero {
+            text-align: center; padding: 8rem 5%;
+            background: var(--accent-color);
+            color: white; min-height: 300px;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+
+        .hero h1 { 
+            font-size: 3.5rem; 
+            margin-bottom: 1rem; 
+            transition: opacity 0.5s ease-in-out;
+            color: white;
+            text-shadow: none;
+        }
+        .hero p { 
+            font-size: 1.2rem; 
+            transition: opacity 0.5s ease-in-out; 
+            min-height: 2rem;
+            color: white;
+            text-shadow: none;
+        }
+        
+        #hero-title-cursor::after { content: '|'; font-weight: 300; animation: blink 1s step-end infinite; }
+        @keyframes blink { 
+            from, to { color: transparent; } 
+            50% { color: white; } 
+        }
+
+        .shop-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
+        
+        .product-card {
+            background-color: var(--container-bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            overflow: hidden; text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease; position: relative;
+            opacity: 0;
+            transform: perspective(1000px) rotateY(-20deg);
+            animation: flipIn 0.8s forwards;
+        }
+        
+        @keyframes flipIn {
+            from {
+                opacity: 0;
+                transform: perspective(1000px) rotateY(-20deg) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: perspective(1000px) rotateY(0deg) scale(1);
+            }
+        }
+        
+        .product-card:hover { transform: translateY(-10px); box-shadow: 0 12px 28px rgba(0, 86, 179, 0.2); }
+        .product-card img { width: 100%; height: 200px; object-fit: cover; border-bottom: 1px solid var(--border-color); }
+        .product-card-content { padding: 1.5rem; }
+        .product-card h3 { font-size: 1.5rem; margin-bottom: 0.5rem; color: var(--container-text-color); }
+        .product-card p.price { font-size: 1.2rem; color: var(--accent-color); font-weight: 600; }
+        .add-to-cart-btn {
+            background: linear-gradient(45deg, var(--accent-color), #003366); 
+            color: white; border: none;
+            padding: 0.75rem 1.5rem; font-size: 1rem; font-weight: 600;
+            border-radius: 6px; cursor: pointer; margin-top: 1rem;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            position: relative; overflow: hidden;
+        }
+        .add-to-cart-btn:hover { transform: scale(1.05); box-shadow: 0 0 20px rgba(0, 86, 179, 0.6); }
+
+        .wishlist-btn {
+            position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,0.7);
+            color: var(--text-color); border: 1px solid var(--border-color); padding: 0.5rem; font-size: 1.2rem; border-radius: 50%;
+            cursor: pointer; transition: all 0.2s ease;
+            width: 40px; height: 40px; display: inline-flex;
+            justify-content: center; align-items: center;
+        }
+        .wishlist-btn:hover { color: var(--accent-color); background: rgba(255,255,255,0.9); }
+        .wishlist-btn.active .fa-heart { color: #ff0000; font-weight: 900; }
+
+        .cart-container, .wishlist-container { max-width: 800px; margin: 0 auto; }
+        .cart-item, .wishlist-item {
+            display: flex; align-items: center; gap: 2rem; background-color: var(--container-bg-color);
+            padding: 1rem; border-radius: 10px; margin-bottom: 1rem; border: 1px solid var(--border-color);
+        }
+        .cart-item img, .wishlist-item img { width: 80px; height: 80px; object-fit: cover; border-radius: 8px; }
+        .item-details { flex-grow: 1; }
+        .item-details h4 { margin: 0; color: var(--container-text-color); }
+        .item-details p { margin: 0.2rem 0; color: var(--light-text-color); }
+
+        .cart-total { text-align: right; font-size: 1.5rem; margin-top: 2rem; color: var(--text-color); }
+        
+        .action-btn {
+            display: block; width: 100%; padding: 1.2rem;
+            color: white; border: none; border-radius: 8px; font-size: 1.2rem; font-weight: 600;
+            cursor: pointer; margin-top: 1rem;
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.2s ease, opacity 0.3s ease;
+            text-align: center;
+        }
+        .action-btn:hover { transform: scale(1.02); box-shadow: 0 0 15px rgba(0, 0, 0, 0.2); }
+        .action-btn:disabled { background-color: #aaa; cursor: not-allowed; opacity: 0.7; }
+        .checkout-btn { background-color: var(--success-color); }
+        .checkout-btn:hover:not(:disabled) { background-color: #218838; }
+
+        .remove-item-btn { background-color: var(--error-color); padding: 0.5rem 1rem; font-size: 0.9rem; display: inline-block; width: auto; border-radius: 6px; color: white; }
+        .remove-item-btn:hover { background-color: #c82333; }
+        
+        .empty-message { text-align: center; font-size: 1.5rem; color: var(--light-text-color); padding: 3rem 0; }
+
+        .pro-container {
+            max-width: 500px;
+            margin: 2rem auto;
+            background-color: var(--container-bg-color);
+            padding: 2rem 2.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            text-align: center;
+        }
+        .pro-container h2, .pro-container h3 {
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 2rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #c2d9ff;
+            color: var(--container-text-color);
+        }
+        .pro-container p { color: var(--container-text-color); }
+        .pro-container strong { color: var(--accent-color); }
+        
+        .pro-container .form-group { text-align: left; }
+        
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label { display: block; margin-bottom: .5rem; color: var(--container-text-color); font-weight: 600; }
+        .form-group input, .form-group textarea {
+            box-sizing: border-box;
+            width: 100%; padding: 0.85rem; background-color: #fff;
+            border: 1px solid var(--border-color); border-radius: 6px;
+            color: var(--text-color); transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        .form-group input:focus, .form-group textarea:focus { border-color: var(--accent-color); box-shadow: 0 0 8px rgba(0, 123, 255, 0.25); outline: none; }
+        .form-group input.valid { border-color: var(--success-color); }
+        .form-group input.invalid { border-color: var(--error-color); }
+
+        .validation-message { font-size: 0.8rem; display: block; margin-top: 4px; height: 1em;}
+        .validation-message.error { color: var(--error-color); }
+        .validation-message.success { color: var(--success-color); }
+        .char-count { font-size: 0.8rem; color: var(--light-text-color); display: block; text-align: right; margin-top: 4px; }
+
+        .login-submit-btn {
+            background: linear-gradient(45deg, var(--accent-color), #0056b3);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            width: auto !important;
+            padding: 0.8rem 2.5rem !important;
+            font-size: 1.1rem !important;
+        }
+        .login-submit-btn .fa-sign-in-alt {
+            transition: transform 0.3s ease;
+        }
+        .login-submit-btn:hover .fa-sign-in-alt {
+            transform: translateX(5px);
+        }
+
+        .payment-options { display: flex; flex-direction: column; gap: 1rem; text-align: left;}
+        .payment-option { display: flex; align-items: center; gap: 1rem; background-color: #fff; padding: 1rem; border-radius: 8px; cursor: pointer; border: 1px solid var(--border-color); }
+        .payment-option:hover { border-color: var(--accent-color); }
+        .payment-option input[type="radio"] { display: none; }
+        .payment-option input[type="radio"]:checked + label { color: var(--accent-color); font-weight: 600; }
+        .payment-option input[type="radio"]:checked + label::before { background-color: var(--accent-color); border-color: var(--accent-color); }
+        .payment-option label { width: 100%; display: flex; align-items: center; cursor: pointer; color: var(--text-color); }
+        .payment-option label::before { content: ''; width: 20px; height: 20px; border: 2px solid var(--light-text-color); border-radius: 50%; margin-right: 10px; transition: all 0.2s ease; }
+        .payment-details { display: none; padding-left: 32px; text-align: left; border-left: 2px solid var(--border-color); margin-left: 10px; margin-top: -0.5rem; padding-top: 0.5rem; }
+
+        #logout-btn { background-color: var(--error-color); margin-top: 1.5rem; }
+
+        .flying-item {
+            position: fixed; transition: all 0.8s cubic-bezier(0.7, 0.0, 0.8, 0.8);
+            z-index: 999; pointer-events: none; width: 100px; height: 100px;
+            border-radius: 10px; object-fit: cover;
+        }
+        .order-placed-anim {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 2000; opacity: 0; visibility: hidden;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+        .order-placed-anim.show { opacity: 1; visibility: visible; }
+        .order-placed-anim h2 { font-size: 3rem; margin-bottom: 1rem; color: #fff; }
+        .checkmark-circle {
+            width: 150px; height: 150px; border: 5px solid white; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center; position: relative;
+            transform: scale(0); animation: scaleIn 0.5s 0.2s ease-out forwards;
+        }
+        .checkmark {
+            font-size: 5rem; color: var(--success-color);
+            animation: checkmarkDraw 1s ease-out 0.7s forwards;
+            opacity: 0; transform: scale(0.8);
+        }
+        @keyframes scaleIn { to { transform: scale(1); } }
+        @keyframes checkmarkDraw { to { opacity: 1; transform: scale(1.1); } }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="logo">AeroMart</div>
+        <nav class="navbar">
+            <button onclick="showPage('home-page')">Home</button>
+            <button onclick="showPage('shop-page')">Shop</button>
+            <button onclick="showPage('login-page')" id="login-nav-btn">Login</button>
+            <button onclick="showPage('profile-page')" id="profile-nav-btn" style="display: none;">Profile</button>
+            <button onclick="showPage('wishlist-page')">Wishlist</button>
+        </nav>
+        <div class="cart-icon" onclick="handleCartClick()">
+            <i class="fas fa-shopping-cart"></i>
+            <span class="cart-count">0</span>
+        </div>
+    </header>
+
+    <main>
+        <div id="home-page" class="page-section active">
+            <div class="hero">
+                <h1><span id="hero-title"></span><span id="hero-title-cursor"></span></h1>
+                <p id="hero-subtitle"></p>
+            </div>
+            <h2 style="text-align: center; margin-top: 3rem; margin-bottom: 2rem;">Featured Products</h2>
+            <div id="featured-products-container" class="shop-container"></div>
+        </div>
+        
+        <div id="shop-page" class="page-section">
+            <h2 style="text-align: center; margin-bottom: 2rem;">Our Products</h2>
+            <div id="all-products-container" class="shop-container"></div>
+        </div>
+
+        <div id="cart-page" class="page-section">
+            <h2 style="text-align: center; margin-bottom: 2rem;">Your Shopping Cart</h2>
+            <div class="cart-container">
+                <div id="cart-items-container"></div>
+                <div id="cart-summary"></div>
+            </div>
+        </div>
+
+        <div id="wishlist-page" class="page-section">
+            <h2 style="text-align: center; margin-bottom: 2rem;">Your Wishlist</h2>
+            <div class="wishlist-container" id="wishlist-items-container"></div>
+        </div>
+
+        <div id="login-page" class="page-section">
+            <div class="pro-container">
+                <form id="login-form">
+                    <h2>Login to Your Account</h2>
+                    <div class="form-group"><input type="email" placeholder="Email" required></div>
+                    <div class="form-group"><input type="password" placeholder="Password" required></div>
+                    <button type="submit" class="action-btn login-submit-btn">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div id="profile-page" class="page-section">
+             <div class="pro-container">
+                <h3>Your Profile</h3>
+                <p><strong>Name:</strong> John Doe</p>
+                <p><strong>Email:</strong> john.doe@example.com</p>
+                <p><strong>Joined:</strong> <span id="join-date"></span></p>
+                <button id="logout-btn" class="action-btn">Logout</button>
+             </div>
+        </div>
+
+        <div id="checkout-page" class="page-section">
+            <div class="pro-container">
+                <h3>Shipping Information</h3>
+                <form>
+                    <div class="form-group"><label for="name">Full Name</label><input type="text" id="name" required></div>
+                    <div class="form-group">
+                        <label for="address">Address</label>
+                        <textarea id="address" required maxlength="70" rows="3"></textarea>
+                        <small id="address-char-count" class="char-count">70 characters remaining</small>
+                    </div>
+                    <div class="form-group"><label for="city">City</label><input type="text" id="city" required></div>
+                    <button type="button" class="action-btn checkout-btn" onclick="showPage('payment-page')">Proceed to Payment</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="payment-page" class="page-section">
+             <div class="pro-container">
+                  <h3>Select Payment Method</h3>
+                  <div class="payment-options">
+                        <div class="payment-option">
+                            <input type="radio" id="upi" name="payment-method" value="upi" checked>
+                            <label for="upi"><i class="fab fa-google-pay" style="font-size: 1.5rem; margin-right: 10px;"></i> UPI</label>
+                        </div>
+                        <div class="payment-details" id="upi-details" style="display: block;">
+                           <div class="form-group">
+                                <label for="upi-id">UPI ID</label>
+                                <input type="text" id="upi-id" placeholder="yourname@bankhandle">
+                                <span id="upi-validation-msg" class="validation-message"></span>
+                           </div>
+                        </div>
+
+                        <div class="payment-option">
+                            <input type="radio" id="card" name="payment-method" value="card">
+                            <label for="card"><i class="fas fa-credit-card" style="font-size: 1.5rem; margin-right: 10px;"></i> Credit/Debit Card</label>
+                        </div>
+                        <div class="payment-details" id="card-details">
+                            <div class="form-group"><label for="card-number">Card Number</label><input type="text" id="card-number" placeholder="XXXX XXXX XXXX XXXX"></div>
+                        </div>
+                        
+                        <div class="payment-option">
+                            <input type="radio" id="cod" name="payment-method" value="cod">
+                            <label for="cod"><i class="fas fa-money-bill-wave" style="font-size: 1.5rem; margin-right: 10px;"></i> Cash on Delivery</label>
+                        </div>
+                        <div class="payment-details" id="cod-details">
+                            <p style="color: var(--light-text-color);">You can pay with cash when your order is delivered.</p>
+                        </div>
+
+                      </div>
+                      <button class="action-btn checkout-btn" id="place-order-btn" disabled>Place Order</button>
+             </div>
+        </div>
+    </main>
+
+    <div class="order-placed-anim" id="order-placed-anim">
+        <div class="checkmark-circle"><i class="fas fa-check checkmark"></i></div>
+        <h2>Order Placed Successfully!</h2>
+    </div>
+
+    <script>
+        (() => {
+            const products = [
+                // User requested products
+                { id: 1, name: "iPhone", price: 120000, image: "https://images.unsplash.com/photo-1596558450268-9c27524ba856?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTJ8fGlwaG9uZXxlbnwwfHwwfHx8MA%3D%3D", emoji: "📱" },
+                { id: 2, name: "Earpods", price: 2500, image: "https://images.unsplash.com/photo-1593433408026-2271b1b86cb3?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTV8fGVhcnBvZHN8ZW58MHx8MHx8fDA%3D", emoji: "🎧" },
+                { id: 3, name: "Power Bank", price: 1800, image: "https://images.unsplash.com/photo-1585995603413-eb35b5f4a50b?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8UG93ZXIlMjBCYW5rfGVufDB8fDB8fHww", emoji: "🔋" },
+                { id: 4, name: "Wired Earphone", price: 450, image: "https://images.unsplash.com/photo-1693841113865-6c1f158c3d6f?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTV8fFdpcmVkJTIwRWFycGhvbmV8ZW58MHx8MHx8fDA%3D", emoji: "🎵" },
+                { id: 5, name: "Monitor", price: 15000, image: "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8TW9uaXRvcnxlbnwwfHwwfHx8MA%3D%3D", emoji: "🖥" },
+                { id: 6, name: "Type C Cable", price: 500, image: "https://media.istockphoto.com/id/1128287721/photo/new-fast-usb-type-c.webp?a=1&b=1&s=612x612&w=0&k=20&c=zQKTjC4JH4zd2W6A8LsGWvPyPnAfqq9XnFgaVeYRbnc=", emoji: "🔌" },
+                { id: 7, name: "Speakers", price: 7000, image: "https://images.unsplash.com/photo-1585605109191-03cc36051fcb?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8N3x8U3BlYWtlcnN8ZW58MHx8MHx8fDA%3D", emoji: "🔊" },
+                { id: 8, name: "Perfume", price: 550, image: "https://images.unsplash.com/photo-1594035910387-fea47794261f?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8cGVyZnVtZXN8ZW58MHx8MHx8fDA%3D", emoji: "💨" },
+                { id: 9, name: "Soap", price: 250, image: "https://plus.unsplash.com/premium_photo-1664544673662-e80e311da294?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTN8fFNvYXB8ZW58MHx8MHx8fDA%3D", emoji: "🧼" },
+                { id: 10, name: "Shampoo", price: 280, image: "https://images.unsplash.com/photo-1700709678035-b6606373aa52?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTV8fFNoYW1wb298ZW58MHx8MHx8fDA%3D", emoji: "🧴" },
+                { id: 11, name: "Serum", price: 1200, image: "https://plus.unsplash.com/premium_photo-1674739375749-7efe56fc8bbb?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MXx8U2VydW18ZW58MHx8MHx8fDA%3D", emoji: "💧" },
+                { id: 12, name: "Sunscreen", price: 850, image: "https://images.unsplash.com/photo-1594527964562-32ed6eb11709?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Nnx8U3Vuc2NyZWVufGVufDB8fDB8fHww", emoji: "☀" },
+                { id: 13, name: "Facewash", price: 180, image: "https://images.unsplash.com/photo-1556227702-5ec9eb8df3ff?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTJ8fEZhY2V3YXNofGVufDB8fDB8fHww", emoji: "😊" },
+                { id: 14, name: "Brush", price: 50, image: "https://plus.unsplash.com/premium_photo-1664544672579-0cf6d048c35f?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MXx8VG9vdGglMjBCcnVzaHxlbnwwfHwwfHx8MA%3D%3D", emoji: "🖌" },
+                { id: 15, name: "Paste", price: 100, image: "https://plus.unsplash.com/premium_photo-1679750866872-7bde2193b567?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OXx8VG9vdGglMjBQYXN0ZXxlbnwwfHwwfHx8MA%3D%3D", emoji: "🦷" },
+                { id: 16, name: "Smart Watch", price: 2500, image: "https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8U21hcnQlMjBXYXRjaHxlbnwwfHwwfHx8MA%3D%3D", emoji: "⌚" },
+                { id: 17, name: "Keyboard", price: 5000, image: "https://plus.unsplash.com/premium_photo-1664194583917-b0ba07c4ce2a?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NXx8S2V5Ym9hcmR8ZW58MHx8MHx8fDA%3D", emoji: "⌨" },
+                { id: 18, name: "Mouse", price: 650, image: "https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NHx8TW91c2V8ZW58MHx8MHx8fDA%3D", emoji: "🖱" },
+                { id: 19, name: "Game Pad", price: 1450, image: "https://images.unsplash.com/photo-1589580173879-46993181bae4?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OHx8R2FtZSUyMFBhZHxlbnwwfHwwfHx8MA%3D%3D", emoji: "🎮" },
+                { id: 20, name: "Adapter", price: 2000, image: "https://images.unsplash.com/photo-1624275353151-f21e28a7dfaa?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTJ8fEFkYXB0ZXJ8ZW58MHx8MHx8fDA%3D", emoji: "🔌" },
+                // Additional products
+                { id: 21, name: "Laptop", price: 85000, image: "https://plus.unsplash.com/premium_photo-1711051475117-f3a4d3ff6778?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8TGFwdG9wfGVufDB8fDB8fHww", emoji: "💻" },
+                { id: 22, name: "Tablet", price: 35000, image: "https://images.unsplash.com/photo-1623126908029-58cb08a2b272?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Nnx8VGFibGV0fGVufDB8fDB8fHww", emoji: "📱" },
+                { id: 23, name: "DSLR Camera", price: 55000, image: "https://images.unsplash.com/photo-1546805022-9c4e4ab7e3a3?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Nnx8RFNMUiUyMENhbWVyYXxlbnwwfHwwfHx8MA%3D%3D", emoji: "📷" },
+                { id: 24, name: "Bluetooth Speaker", price: 3500, image: "https://plus.unsplash.com/premium_photo-1677159499898-b061fb5bd2d7?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MXx8Qmx1ZXRvb3RoJTIwU3BlYWtlcnxlbnwwfHwwfHx8MA%3D%3D", emoji: "🔊" },
+                { id: 25, name: "External Hard Drive", price: 4500, image: "https://plus.unsplash.com/premium_photo-1723651280322-513220315969?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MXx8RXh0ZXJuYWwlMjBIYXJkJTIwRHJpdmV8ZW58MHx8MHx8fDA%3D", emoji: "💾" },
+                { id: 26, name: "Moisturizer", price: 450, image: "https://plus.unsplash.com/premium_photo-1664544673665-454b6c4bb8c3?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MXx8TW9pc3R1cml6ZXJ8ZW58MHx8MHx8fDA%3D", emoji: "🧴" },
+                { id: 27, name: "Conditioner", price: 300, image: "https://images.unsplash.com/photo-1686121544157-6f178a23d584?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTR8fENvbmRpdGlvbmVyfGVufDB8fDB8fHww", emoji: "💧" },
+                { id: 28, name: "Body Lotion", price: 400, image: "https://images.unsplash.com/photo-1619451427882-6aaaded0cc61?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8N3x8Qm9keSUyMExvdGlvbnxlbnwwfHwwfHx8MA%3D%3D", emoji: "🧴" },
+                { id: 29, name: "Hair Dryer", price: 2200, image: "https://images.unsplash.com/photo-1727364438136-6edc10ef0a52?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8N3x8SGFpciUyMERyeWVyfGVufDB8fDB8fHww", emoji: "💨" },
+                { id: 30, name: "Electric Shaver", price: 2800, image: "https://plus.unsplash.com/premium_photo-1721203654651-e3937e083fbe?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MXx8RWxlY3RyaWMlMjBTaGF2ZXJ8ZW58MHx8MHx8fDA%3D", emoji: "🪒" },
+            ];
+
+            let cart = []; let wishlist = [];
+            let isLoggedIn = false; let redirectAfterLogin = null;
+            
+            const cartCountEl = document.querySelector('.cart-count');
+            const allProductsContainer = document.getElementById('all-products-container');
+            const featuredProductsContainer = document.getElementById('featured-products-container');
+            const cartItemsContainer = document.getElementById('cart-items-container');
+            const cartSummaryContainer = document.getElementById('cart-summary');
+            const wishlistItemsContainer = document.getElementById('wishlist-items-container');
+            const placeOrderBtn = document.getElementById('place-order-btn');
+            const upiInput = document.getElementById('upi-id');
+            const upiValidationMsg = document.getElementById('upi-validation-msg');
+            const addressInput = document.getElementById('address');
+            const addressCharCount = document.getElementById('address-char-count');
+
+            window.showPage = (pageId) => {
+                document.querySelectorAll('.page-section').forEach(page => page.classList.remove('active'));
+                const newPage = document.getElementById(pageId);
+                newPage.classList.add('active');
+                if (pageId === 'shop-page' || pageId === 'home-page') {
+                    const productCards = newPage.querySelectorAll('.product-card');
+                    productCards.forEach(card => {
+                        card.style.animation = 'none';
+                        card.offsetHeight; // Trigger reflow
+                        card.style.animation = '';
+                    });
+                }
+                window.scrollTo(0, 0);
+            };
+
+            const heroQuotes = [
+                { title: "Experience the Future. Shop AeroMart.", subtitle: "Your one-stop destination for cutting-edge technology and modern design." },
+                { title: "Quality Products, Unbeatable Prices.", subtitle: "Discover deals you won't find anywhere else." },
+                { title: "Innovation Delivered to Your Doorstep.", subtitle: "Explore our collection of the latest and greatest gadgets." },
+                { title: "Redefining Your Shopping Experience.", subtitle: "Seamless, secure, and satisfying from start to finish." }
+            ];
+            let currentQuoteIndex = 0;
+            const heroTitleEl = document.getElementById('hero-title');
+            const heroSubtitleEl = document.getElementById('hero-subtitle');
+
+            function typewriter(element, text, callback, speed = 50) {
+                let i = 0; element.innerHTML = "";
+                function type() {
+                    if (i < text.length) { element.innerHTML += text.charAt(i); i++; setTimeout(type, speed); } 
+                    else if (callback) { callback(); }
+                }
+                type();
+            }
+
+            function changeHeroQuote() {
+                const quote = heroQuotes[currentQuoteIndex];
+                heroSubtitleEl.innerHTML = ""; 
+                typewriter(heroTitleEl, quote.title, () => setTimeout(() => typewriter(heroSubtitleEl, quote.subtitle, null, 30), 500));
+                currentQuoteIndex = (currentQuoteIndex + 1) % heroQuotes.length;
+            }
+
+            const renderProducts = () => {
+                allProductsContainer.innerHTML = ''; featuredProductsContainer.innerHTML = '';
+                products.forEach((product, index) => {
+                    const isWishlisted = wishlist.some(item => item.id === product.id);
+                    const productHTML = `<div class="product-card" data-id="${product.id}" style="animation-delay: ${index * 0.05}s"><button class="wishlist-btn ${isWishlisted ? 'active' : ''}"><i class="far fa-heart"></i></button><img src="${product.image}" alt="${product.name}"><div class="product-card-content"><h3>${product.name} ${product.emoji}</h3><p class="price">₹${product.price.toLocaleString('en-IN')}</p><button class="add-to-cart-btn">Add to Cart</button></div></div>`;
+                    allProductsContainer.innerHTML += productHTML;
+                    if (index < 8) featuredProductsContainer.innerHTML += productHTML;
+                });
+            };
+
+            const renderCart = () => {
+                cartItemsContainer.innerHTML = '';
+                if (cart.length === 0) {
+                    cartItemsContainer.innerHTML = '<p class="empty-message">Your cart is empty.</p>';
+                    cartSummaryContainer.innerHTML = ''; return;
+                }
+                cart.forEach(item => cartItemsContainer.innerHTML += `<div class="cart-item" data-id="${item.id}"><img src="${item.image}" alt="${item.name}"><div class="item-details"><h4>${item.name}</h4><p>₹${item.price.toLocaleString('en-IN')}</p></div><button class="remove-item-btn">Remove</button></div>`);
+                const totalPrice = cart.reduce((total, item) => total + item.price, 0);
+                cartSummaryContainer.innerHTML = `<div class="cart-total">Total: <strong>₹${totalPrice.toLocaleString('en-IN')}</strong></div><button class="action-btn checkout-btn" onclick="showPage('checkout-page')">Proceed to Checkout</button>`;
+            };
+
+            const renderWishlist = () => {
+                wishlistItemsContainer.innerHTML = '';
+                if (wishlist.length === 0) {
+                    wishlistItemsContainer.innerHTML = '<p class="empty-message">Your wishlist is empty.</p>'; return;
+                }
+                wishlist.forEach(item => wishlistItemsContainer.innerHTML += `<div class="wishlist-item" data-id="${item.id}"><img src="${item.image}" alt="${item.name}"><div class="item-details"><h4>${item.name}</h4><p>₹${item.price.toLocaleString('en-IN')}</p></div><button class="remove-item-btn">Remove</button></div>`);
+            };
+
+            const updateCartCount = () => { cartCountEl.textContent = cart.length; };
+
+            const handleAddToCart = e => {
+                const productCard = e.target.closest('.product-card'); if (!productCard) return;
+                const productId = parseInt(productCard.dataset.id);
+                const product = products.find(p => p.id === productId);
+                cart.push(product); updateCartCount(); renderCart();
+                flyToCartAnimation(productCard.querySelector('img'));
+            };
+
+            const handleToggleWishlist = e => {
+                const wishlistBtn = e.target.closest('.wishlist-btn'); if (!wishlistBtn) return;
+                const productCard = wishlistBtn.closest('.product-card');
+                const productId = parseInt(productCard.dataset.id);
+                const product = products.find(p => p.id === productId);
+                const itemIndex = wishlist.findIndex(item => item.id === productId);
+                if (itemIndex > -1) { wishlist.splice(itemIndex, 1); } else { wishlist.push(product); }
+                renderWishlist(); renderProducts();
+            };
+            
+            const handleRemoveItem = (e, list, renderFn, updateFn) => {
+                const itemEl = e.target.closest('.cart-item') || e.target.closest('.wishlist-item'); if (!itemEl) return;
+                const productId = parseInt(itemEl.dataset.id);
+                const itemIndex = list.findIndex(item => item.id === productId);
+                if (itemIndex > -1) {
+                    list.splice(itemIndex, 1);
+                    if(updateFn) updateFn(); renderFn();
+                    if (list === wishlist) renderProducts();
+                }
+            };
+
+            const handleLogin = e => {
+                e.preventDefault(); isLoggedIn = true;
+                document.getElementById('login-nav-btn').style.display = 'none';
+                document.getElementById('profile-nav-btn').style.display = 'inline-block';
+                if (redirectAfterLogin) {
+                    showPage(redirectAfterLogin); redirectAfterLogin = null;
+                } else {
+                    showPage('profile-page');
+                }
+            };
+
+            const handleLogout = () => {
+                isLoggedIn = false;
+                document.getElementById('login-nav-btn').style.display = 'inline-block';
+                document.getElementById('profile-nav-btn').style.display = 'none';
+                showPage('home-page');
+            };
+
+            window.handleCartClick = () => {
+                if (isLoggedIn) {
+                    showPage('cart-page');
+                } else {
+                    redirectAfterLogin = 'cart-page';
+                    showPage('login-page');
+                }
+            };
+
+            const validateUpi = () => {
+                const upiRegex = /^[\w.-]+@(oksbi|okhdfc|okicici|okaxis|ybl|paytm|apl)$/;
+                const isValid = upiRegex.test(upiInput.value);
+                if (upiInput.value.length === 0) {
+                    upiInput.className = '';
+                    upiValidationMsg.textContent = '';
+                    upiValidationMsg.className = 'validation-message';
+                    return false;
+                }
+                if (isValid) {
+                    upiInput.classList.add('valid');
+                    upiInput.classList.remove('invalid');
+                    upiValidationMsg.textContent = 'Valid UPI ID';
+                    upiValidationMsg.className = 'validation-message success';
+                } else {
+                    upiInput.classList.add('invalid');
+                    upiInput.classList.remove('valid');
+                    upiValidationMsg.textContent = 'Invalid format. Use name@bankhandle (e.g., @oksbi)';
+                    upiValidationMsg.className = 'validation-message error';
+                }
+                return isValid;
+            };
+
+            const checkPaymentValidity = () => {
+                const selectedPayment = document.querySelector('input[name="payment-method"]:checked').value;
+                if (selectedPayment === 'upi') {
+                    placeOrderBtn.disabled = !validateUpi();
+                } else if (selectedPayment === 'cod') {
+                    placeOrderBtn.disabled = false;
+                } else {
+                    placeOrderBtn.disabled = false;
+                }
+            };
+
+            const handlePlaceOrder = () => {
+                if (cart.length === 0) { alert("Your cart is empty!"); return; }
+                const animEl = document.getElementById('order-placed-anim');
+                animEl.classList.add('show');
+                setTimeout(() => {
+                    animEl.classList.remove('show');
+                    cart = []; updateCartCount(); renderCart(); showPage('home-page');
+                }, 4000);
+            };
+
+            const flyToCartAnimation = element => {
+                const itemImg = element.cloneNode(true);
+                itemImg.classList.add('flying-item'); document.body.appendChild(itemImg);
+                const startRect = element.getBoundingClientRect();
+                const endRect = cartCountEl.getBoundingClientRect();
+                itemImg.style.left = `${startRect.left}px`; itemImg.style.top = `${startRect.top}px`;
+                setTimeout(() => {
+                    itemImg.style.left = `${endRect.left + 10}px`;
+                    itemImg.style.top = `${endRect.top + 10}px`;
+                    itemImg.style.transform = 'scale(0.2)';
+                    itemImg.style.opacity = '0';
+                }, 50);
+                setTimeout(() => {
+                    itemImg.remove();
+                    cartCountEl.style.transform = 'scale(1.4)';
+                    setTimeout(() => cartCountEl.style.transform = 'scale(1)', 200);
+                }, 850);
+            };
+
+            document.addEventListener('click', e => {
+                if (e.target.classList.contains('add-to-cart-btn')) handleAddToCart(e);
+                if (e.target.closest('.wishlist-btn')) handleToggleWishlist(e);
+                if (e.target.classList.contains('remove-item-btn') && e.target.closest('.cart-item')) handleRemoveItem(e, cart, renderCart, updateCartCount);
+                if (e.target.classList.contains('remove-item-btn') && e.target.closest('.wishlist-item')) handleRemoveItem(e, wishlist, renderWishlist);
+            });
+
+            document.getElementById('login-form').addEventListener('submit', handleLogin);
+            document.getElementById('logout-btn').addEventListener('click', handleLogout);
+            document.getElementById('join-date').textContent = new Date().toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', year: 'numeric', month: 'long', day: 'numeric' });
+
+            upiInput.addEventListener('input', checkPaymentValidity);
+            placeOrderBtn.addEventListener('click', handlePlaceOrder);
+            
+            addressInput.addEventListener('input', () => {
+                const MAX_CHARS = 70;
+                const remaining = MAX_CHARS - addressInput.value.length;
+                addressCharCount.textContent = `${remaining} characters remaining`;
+            });
+            
+            document.querySelectorAll('input[name="payment-method"]').forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    document.querySelectorAll('.payment-details').forEach(detail => detail.style.display = 'none');
+                    const selectedMethod = e.target.value;
+                    const detailEl = document.getElementById(`${selectedMethod}-details`);
+                    if (detailEl) detailEl.style.display = 'block';
+                    checkPaymentValidity();
+                });
+            });
+
+            renderProducts();
+            renderCart();
+            renderWishlist();
+            changeHeroQuote();
+            setInterval(changeHeroQuote, 8000);
+            checkPaymentValidity();
+        })();
+    </script>
+</body>
+</html>
